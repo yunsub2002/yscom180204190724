@@ -1,0 +1,84 @@
+name: 서핑 게임 아이폰 앱
+# 게임이나 앱 파일이 바뀌면: 맥 서버에서 앱을 만들어 가상 아이폰에서 켜 보고 화면을 찍음
+# 직접 실행 + upload=yes: 서명해서 App Store Connect 로 올림 (애플 개발자 등록 뒤)
+on:
+  push:
+    branches: [main]
+    paths: ['surf/**', 'surf-ios/**', '.github/workflows/surf-ios.yml']
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'App Store Connect 로 올리기'
+        type: choice
+        default: 'no'
+        options: ['no', 'yes']
+permissions:
+  contents: write
+concurrency:
+  group: surf-ios
+  cancel-in-progress: true
+jobs:
+  check:
+    if: github.event_name == 'push' || github.event.inputs.upload != 'yes'
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 프로젝트 준비
+        run: bash surf-ios/prepare.sh
+      - name: 앱 만들기 (가상 아이폰용)
+        run: |
+          mkdir -p out && set -o pipefail
+          xcodebuild build -project surf-ios/BigWaveSurf.xcodeproj -scheme BigWaveSurf -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: |BUILD" | tee out/build.txt
+      - name: 가상 아이폰에서 켜 보기
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; L=[x for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; P=[x for x in L if 'Pro Max' in x['name']] or L; print(P[-1]['udid'])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" dd/Build/Products/Debug-iphonesimulator/BigWaveSurf.app
+          xcrun simctl launch "$UDID" com.yunsub2002.bigwavesurf -nogamecenter
+          sleep 75; xcrun simctl io "$UDID" screenshot out/1_menu.png
+          xcrun simctl terminate "$UDID" com.yunsub2002.bigwavesurf
+          xcrun simctl launch "$UDID" com.yunsub2002.bigwavesurf -nogamecenter -autoplay
+          sleep 90; xcrun simctl io "$UDID" screenshot out/2_play.png
+          xcrun simctl listapps "$UDID" | grep -A3 bigwavesurf | head -5 >> out/build.txt
+          echo "SIMULATOR OK" >> out/build.txt
+      - name: 결과 올리기
+        if: always()
+        run: |
+          mkdir -p out; [ -f build.log ] && tail -60 build.log > out/log_tail.txt || true
+          date -u +"%F %T UTC ${{ github.sha }} ${{ job.status }}" > out/when.txt
+          gh release delete surf-ios-test --yes --cleanup-tag 2>/dev/null || true
+          gh release create surf-ios-test out/* --prerelease --title "서핑 게임 아이폰 앱 시험" --notes "가상 아이폰에서 켜 본 화면과 기록 (자동)"
+  upload:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.upload == 'yes'
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 애플 열쇠 확인
+        run: |
+          for v in TEAM KEY_ID ISSUER KEY_P8; do [ -n "${!v}" ] || { echo "::error::GitHub Secrets 에 애플 열쇠가 없어요 ($v). surf-ios/출시순서.html 의 4단계를 봐 주세요."; exit 1; }; done
+          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/key.p8"
+      - name: 프로젝트 준비
+        run: bash surf-ios/prepare.sh && sed -i '' "s/__TEAM__/$TEAM/" surf-ios/ExportOptions.plist
+      - name: 출시용 앱 만들기
+        run: |
+          xcodebuild archive -project surf-ios/BigWaveSurf.xcodeproj -scheme BigWaveSurf -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath app.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="${{ github.run_number }}" CODE_SIGNING_ALLOWED=NO | tail -40
+          codesign -f -s - --entitlements surf-ios/App.entitlements app.xcarchive/Products/Applications/BigWaveSurf.app
+      - name: 서명해서 App Store Connect 로 올리기
+        run: |
+          xcodebuild -exportArchive -archivePath app.xcarchive -exportOptionsPlist surf-ios/ExportOptions.plist -exportPath export \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - name: 열쇠 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
