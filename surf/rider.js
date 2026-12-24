@@ -1,5 +1,6 @@
 // 주인공: 큰 머리 + 안경 + 파란 민소매 + 입에 문 링 과자 (만화풍 3D)
 import * as THREE from './three.module.min.js';
+import {RACERS,PARTS} from './racers.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 export const BOARDS=[
  {id:'b0',name:'첫 보드',price:0,c:['#f6f0df','#e4572e','#1d6fa5'],spd:0,turn:0,air:0,desc:'모든 게 무난해요'},
@@ -16,9 +17,9 @@ export const OUTFITS=[
  {id:'o4',name:'황금 사장님',price:2000,top:'#f2b705',short:'#3a2203',shoe:'#fff3b0'}];
 // 세 명: rig = 뼈대 길이 (엉덩이 높이, 웅크림, 발 간격, 다리, 몸통, 어깨, 팔, 뻗는 정도, 머리)
 export const CHARS=[
- {id:'me',name:'링사장',desc:'링 과자를 문 사장님',tr:'속도가 조금 빨라요',spd:.04,turn:0,air:0,def:{top:'#1f66d6',short:'#1b2230',shoe:'#e9f4ff'},rig:{hip:.80,cr:.36,fx:.40,leg:.40,tl:.44,sx:.25,sy:.10,arm:.33,rx:1,hy:.17,hs:1.06}},
- {id:'sora',name:'소라',desc:'바다에서 자란 서퍼',tr:'더 높이 점프해요',spd:0,turn:0,air:.2,def:{top:'#ff6f61',short:'#17324f',shoe:'#fff3df'},rig:{hip:.86,cr:.37,fx:.40,leg:.43,tl:.42,sx:.160,sy:.035,arm:.335,rx:1,hy:.165,hs:.95}},
- {id:'corgi',name:'웰시코기 식빵이',desc:'파도 타는 식빵 엉덩이',tr:'방향을 가볍게 틀어요',spd:0,turn:.3,air:0,def:{top:'#ffc21f',short:'#e23b4e',shoe:'#ffffff'},rig:{hip:.50,cr:.17,fx:.31,leg:.235,tl:.46,sx:.20,sy:.06,arm:.215,rx:.64,hy:.13,hs:1.02}}];
+ {id:'me',kind:'man',cy:.80,bg:'#1ba0b8',name:'링사장',desc:'링 과자를 문 사장님',tr:'속도가 조금 빨라요',spd:.04,turn:0,air:0,def:{top:'#1f66d6',short:'#1b2230',shoe:'#e9f4ff'},rig:{hip:.80,cr:.36,fx:.40,leg:.40,tl:.44,sx:.25,sy:.10,arm:.33,rx:1,hy:.17,hs:1.06}},
+ {id:'sora',kind:'girl',cy:.83,bg:'#ff9d7a',name:'소라',desc:'바다에서 자란 서퍼',tr:'더 높이 점프해요',spd:0,turn:0,air:.2,def:{top:'#ff6f61',short:'#17324f',shoe:'#fff3df'},rig:{hip:.86,cr:.37,fx:.40,leg:.43,tl:.42,sx:.160,sy:.035,arm:.335,rx:1,hy:.165,hs:.95}},
+ {id:'corgi',kind:'dog',cy:.68,bg:'#7ecb5a',name:'웰시코기 식빵이',desc:'파도 타는 식빵 엉덩이',tr:'방향을 가볍게 틀어요',spd:0,turn:.3,air:0,def:{top:'#ffc21f',short:'#e23b4e',shoe:'#ffffff'},rig:{hip:.50,cr:.17,fx:.31,leg:.235,tl:.46,sx:.20,sy:.06,arm:.215,rx:.64,hy:.13,hs:1.02}},...RACERS];
 const std=(c,r=.7,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...o});
 export class Rider{
   constructor(){this.g=new THREE.Group();this.boardMat=std('#ffffff',.28);this.board=this.makeBoard();this.g.add(this.board);
@@ -26,20 +27,21 @@ export class Rider{
   setChar(id){this.ch=CHARS.find(c=>c.id===id)||CHARS[0];const K=this.ch.id;this.rig=this.ch.rig;
     if(this.body){this.g.remove(this.body);this.body.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
     const body=this.body=new THREE.Group();this.g.add(body);this.wag=[];this.isF=undefined;
-    const dog=K==='corgi',girl=K==='sora';
-    this.M={skin:std(dog?'#e58a35':girl?'#f6b892':'#f3ae88',dog?.85:.58,{emissive:dog?'#2b1204':'#3a190e'}),top:std('#1f66d6',.38,{metalness:.25}),short:std('#1b2230',.85),shoe:std('#e9f4ff',.6),sole:std('#4aa3dd',.6),hair:std(girl?'#4a2a1c':'#3a2618',girl?.6:.95),black:std('#15110f',.4),white:std('#fdfdfd',.35),fur:std('#fff4e4',.9,{emissive:'#241a12'}),pink:std('#f58a94',.6,{emissive:'#30090c'}),lip:std('#c4685c',.6),ring:std('#ea8f2a',.75,{emissive:'#4a1f04'})};
+    const ch=this.ch,dog=ch.kind==='dog'||ch.kind==='octo',girl=ch.kind==='girl',X=PARTS[K],wet=ch.wet;this.lite=false;this.snack=null;this.tail=null;this.tongue=null;this.stub=null;this.ten=null;
+    this.M={skin:std(ch.skin||(dog?'#e58a35':girl?'#f6b892':'#f3ae88'),dog?.85:.58,{emissive:ch.em||(dog?'#2b1204':'#3a190e')}),top:std('#1f66d6',.38,{metalness:.25}),short:std('#1b2230',.85),shoe:std('#e9f4ff',.6),sole:std('#4aa3dd',.6),hair:std(girl?'#4a2a1c':'#3a2618',girl?.6:.95),black:std('#15110f',.4),white:std('#fdfdfd',.35),fur:std(ch.fur||'#fff4e4',.9,{emissive:'#241a12'}),pink:std('#f58a94',.6,{emissive:'#30090c'}),lip:std('#c4685c',.6),ring:std('#ea8f2a',.75,{emissive:'#4a1f04'})};
     const M=this.M;const seg=(r1,r2,m)=>{const mk=(g)=>{const o=new THREE.Mesh(g,m);body.add(o);return o};return{o:mk(new THREE.CylinderGeometry(r2,r1,1,16)),a:mk(new THREE.SphereGeometry(r1,16,12)),b:mk(new THREE.SphereGeometry(r2,16,12))}};
     const two=f=>[0,1].map(f);
     if(dog){this.legs=two(()=>({th:seg(.150,.120,M.skin),sh:seg(.112,.094,M.fur),ft:this.paw(body,1.25)}));this.arms=two(()=>({up:seg(.100,.088,M.skin),fo:seg(.097,.078,M.fur),h:this.paw(body,.86,1)}))}
-    else if(girl){this.legs=two(()=>({th:seg(.128,.098,M.short),sh:seg(.080,.060,M.skin),ft:this.foot(body,.86)}));this.arms=two(()=>({up:seg(.070,.060,M.top),fo:seg(.054,.044,M.skin),h:this.hand(body,.86)}))}
-    else{this.legs=two(()=>({th:seg(.165,.125,M.short),sh:seg(.105,.085,M.skin),ft:this.foot(body,1)}));this.arms=two(()=>({up:seg(.092,.078,M.skin),fo:seg(.078,.062,M.skin),h:this.hand(body,1)}))}
-    this.armM=[M.skin,M.skin];if(girl)this.armM=[M.top,M.skin];if(dog)this.armM=[M.skin,M.fur];
+    else if(girl){this.legs=two(()=>({th:seg(.128,.098,M.short),sh:seg(.080,.060,wet?M.short:M.skin),ft:this.foot(body,.86)}));this.arms=two(()=>({up:seg(.070,.060,M.top),fo:seg(.054,.044,wet?M.top:M.skin),h:this.hand(body,.86)}))}
+    else{this.legs=two(()=>({th:seg(.165,.125,M.short),sh:seg(.105,.085,M.skin),ft:this.foot(body,1)}));this.arms=two(()=>({up:seg(.092,.078,X?M.top:M.skin),fo:seg(.078,.062,X?M.top:M.skin),h:this.hand(body,1)}))}
+    this.armM=[M.skin,M.skin];if(girl)this.armM=[M.top,wet?M.top:M.skin];else if(X)this.armM=[M.top,M.top];if(dog)this.armM=[M.skin,M.fur];
     const P=dog?[[0,-.33],[.20,-.32],[.285,-.20],[.300,-.04],[.275,.12],[.235,.25],[.12,.33],[0,.34]]:girl?[[0,-.29],[.150,-.28],[.185,-.17],[.160,-.03],[.180,.10],[.178,.20],[.120,.285],[.070,.315],[0,.32]]:[[0,-.30],[.20,-.29],[.27,-.18],[.285,-.02],[.26,.16],[.215,.28],[.10,.34],[0,.35]];
     const lathe=(p,m,n=28)=>new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(p.map(q=>new THREE.Vector2(...q))).getPoints(26).map(v=>new THREE.Vector2(Math.max(0,v.x),v.y)),n),m);
     this.torso=new THREE.Group();const tb=lathe(P,dog?M.skin:M.top);tb.scale.z=.86;this.torso.add(tb);body.add(this.torso);
     this.hip=new THREE.Group();const hp=new THREE.Mesh(new THREE.SphereGeometry(dog?.285:girl?.182:.262,22,16),dog?M.skin:M.short);hp.scale.set(1,dog?.86:.72,.90);this.hip.add(hp);body.add(this.hip);
     const H=this.head=new THREE.Group();body.add(H);const adder=G=>(geo,m,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,ry,rz);G.add(o);return o};
-    this.snack=null;const add=adder(H);if(dog)this.corgi(add,adder,M);else if(girl)this.sora(add,adder,M);else this.boss(add,M);
+    const add=adder(H);if(X)X(this,add,adder,M);else if(dog)this.corgi(add,adder,M);else if(girl)this.sora(add,adder,M);else this.boss(add,M);
+    if(ch.kind==='octo'){this.torso.visible=this.hip.visible=false;for(const l of[...this.legs,...this.arms])for(const o of[l.th,l.sh,l.up,l.fo])if(o)o.o.visible=o.a.visible=o.b.visible=false;for(const l of this.legs)l.ft.visible=false;for(const a of this.arms)a.h.visible=false}
     this.setOutfit(this.out||OUTFITS[0]);if(this.crownOn)this.setCrown(true)}
   /* 링사장: 뿔테 안경, 짧은 머리, 입에 링 과자 */
   boss(add,M){
@@ -97,8 +99,18 @@ export class Rider{
   paw(p,k=1,hand=0){const h=new THREE.Group(),S=new THREE.SphereGeometry(1,18,14),add=(m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(S,m);o.position.set(x*k,y*k,z*k);o.scale.set(sx*k,sy*k,sz*k);h.add(o)};const w=this.M.fur,q=this.M.pink;
     if(hand){add(w,0,.045,0,.092,.092,.070);for(let i=-1;i<2;i++)add(w,i*.052,.118-Math.abs(i)*.018,.004,.034,.038,.036);add(q,0,.045,.058,.040,.034,.018);for(let i=-1;i<2;i++)add(q,i*.046,.108-Math.abs(i)*.016,.030,.016,.018,.014)}
     else{add(w,0,.045,.045,.092,.060,.125);for(let i=-1;i<2;i++)add(w,i*.052,.040,.150-Math.abs(i)*.018,.036,.040,.040)}p.add(h);return h}
-  fpv(on){if(this.isF===on)return;this.isF=on;this.head.visible=this.torso.visible=this.hip.visible=!on;const a=this.arms[0];for(const o of[a.up.o,a.up.a,a.up.b,a.fo.o,a.fo.a,a.fo.b,a.h])o.visible=!on;const f=this.arms[1],[u,w]=this.armM,T=this.M.top;for(const o of[f.up.o,f.up.a,f.up.b])o.material=on?T:u;for(const o of[f.fo.o,f.fo.a,f.fo.b])o.material=on&&this.ch.id!=='corgi'?T:w}
-  setCrown(on){this.crownOn=on;if(this.crown){this.head.remove(this.crown);this.crown=null}if(!on)return;const c=this.crown=new THREE.Group(),g=std('#ffc93a',.22,{metalness:.65,emissive:'#6a3d00'}),y={me:.80,sora:.83,corgi:.68}[this.ch.id];
+  fpv(on){if(this.isF===on||this.lite)return;this.isF=on;if(this.ch.kind==='octo'){this.head.visible=!on;return}this.head.visible=this.torso.visible=this.hip.visible=!on;const a=this.arms[0];for(const o of[a.up.o,a.up.a,a.up.b,a.fo.o,a.fo.a,a.fo.b,a.h])o.visible=!on;const f=this.arms[1],[u,w]=this.armM,T=this.M.top;for(const o of[f.up.o,f.up.a,f.up.b])o.material=on?T:u;for(const o of[f.fo.o,f.fo.a,f.fo.b])o.material=on&&this.ch.kind!=='dog'?T:w}
+  /* 경쟁자용: 부위마다 색을 칠한 한 덩어리로 합쳐서 그리는 횟수를 줄인다 (약 90 → 16번) */
+  bake(){if(this.lite)return;const mat=Rider.LM||(Rider.LM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,onBeforeCompile:s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vec3(.17,.14,.12);')}}));
+    const join=(root,list,base)=>{root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(base||root.matrixWorld).invert(),m=new THREE.Matrix4(),nm=new THREE.Matrix3(),v=V(0,0,0),P=[],N=[],C=[],I=[];for(const o of list){const g=o.geometry,p=g.attributes.position,n=g.attributes.normal;if(!n)continue;m.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(m);const c=o.material.color,e=o.material.emissive||c,k0=P.length/3;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);C.push(Math.min(1,c.r+e.r*.5),Math.min(1,c.g+e.g*.5),Math.min(1,c.b+e.b*.5))}if(g.index)for(let i=0;i<g.index.count;i++)I.push(k0+g.index.getX(i));else for(let i=0;i<p.count;i++)I.push(k0+i)}
+      const g=new THREE.BufferGeometry();g.setIndex(I);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return new THREE.Mesh(g,mat)};
+    const ms=r=>{const a=[];r.traverse(o=>{if(o.isMesh&&!o.material.transparent)a.push(o)});return a};this.pose.c=.35;this.update(.001);
+    if(this.ten)for(const [g] of this.ten){const j=join(g,ms(g));g.clear();g.add(j);j.userData.keep=1}
+    for(const G of[this.head,this.torso,this.hip,...this.legs.map(l=>l.ft),...this.arms.map(a=>a.h)]){const keep=G===this.head&&this.ten?this.ten.map(t=>t[0]):[];keep.forEach(k=>G.remove(k));const j=join(G,ms(G));G.clear();G.add(j,...keep)}
+    for(const l of[...this.legs,...this.arms])for(const k of['th','sh','up','fo']){const s=l[k];if(!s)continue;if(!s.o.visible){this.body.remove(s.o,s.a,s.b);l[k]={L:1,o:new THREE.Object3D()};continue}const base=new THREE.Matrix4().compose(s.a.position,s.o.quaternion,V(1,1,1));s.o.updateMatrix();for(const o of[s.o,s.a,s.b]){o.updateMatrix();o.matrixWorld.copy(o.matrix)}
+      const keepU=[s.o,s.a,s.b],inv=base;const P=join({updateMatrixWorld(){},matrixWorld:base},keepU,inv);this.body.remove(...keepU);this.body.add(P);l[k]={L:1,o:P}}
+    this.crown=null;this.lite=true;return this}
+  setCrown(on){this.crownOn=on;if(this.crown){this.head.remove(this.crown);this.crown=null}if(!on)return;const c=this.crown=new THREE.Group(),g=std('#ffc93a',.22,{metalness:.65,emissive:'#6a3d00'}),y=this.ch.cy;
     const add=(geo,m,x,yy,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,yy,z);c.add(o)};add(new THREE.CylinderGeometry(.215,.195,.11,28,1,true),Object.assign(g,{side:2}),0,.05,0);add(new THREE.TorusGeometry(.198,.018,8,30),g,0,0,0);c.children[1].rotation.x=Math.PI/2;
     for(let i=0;i<7;i++){const a=i/7*6.2832;add(new THREE.ConeGeometry(.055,.13,4),g,Math.sin(a)*.208,.155,Math.cos(a)*.208);add(new THREE.SphereGeometry(.026,10,8),std(['#ff3b57','#35c7ff','#7dff8a'][i%3],.2),Math.sin(a)*.212,.05,Math.cos(a)*.212);add(new THREE.SphereGeometry(.024,8,6),g,Math.sin(a)*.21,.225,Math.cos(a)*.21)}
     c.position.set(0,y,-.02);c.rotation.x=-.10;this.head.add(c)}
@@ -117,7 +129,7 @@ export class Rider{
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(this.boardMat.map)this.boardMat.map.dispose();this.boardMat.map=t;this.boardMat.needsUpdate=true}
   setOutfit(o){this.out=o;if(o.id==='o0')o={...o,...this.ch.def};this.M.top.color.set(o.top);if(this.M.acc)this.M.acc.color.set(o.short);this.M.short.color.set(o.short);this.M.shoe.color.set(o.shoe);
     const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,128);for(let i=0;i<420;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'120,150,210'},${.25+Math.random()*.6})`;x.fillRect(Math.random()*128,Math.random()*128,2,2)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=1000;t.repeat.set(3,2);t.colorSpace=THREE.SRGBColorSpace;this.M.top.map=t;this.M.top.emissive.set(o.top).multiplyScalar(.10);this.M.top.needsUpdate=true}
-  lim(s,a,b){const d=b.clone().sub(a),l=d.length();s.o.position.copy(a).addScaledVector(d,.5);s.o.scale.y=l;s.o.quaternion.setFromUnitVectors(V(0,1,0),d.multiplyScalar(1/Math.max(l,1e-4)));s.a.position.copy(a);s.b.position.copy(b)}
+  lim(s,a,b){if(s.L){s.o.position.copy(a);s.o.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());return}const d=b.clone().sub(a),l=d.length();s.o.position.copy(a).addScaledVector(d,.5);s.o.scale.y=l;s.o.quaternion.setFromUnitVectors(V(0,1,0),d.multiplyScalar(1/Math.max(l,1e-4)));s.a.position.copy(a);s.b.position.copy(b)}
   ik(a,b,l1,l2,pole){const d=b.clone().sub(a);let L=d.length();const m=(l1+l2)*.995;if(L>m){d.multiplyScalar(m/L);L=m;b.copy(a).add(d)}const u=d.clone().multiplyScalar(1/L);const x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x));const p=pole.clone().addScaledVector(u,-pole.dot(u)).normalize();return a.clone().addScaledVector(u,x).addScaledVector(p,h)}
   /* 로컬 축: +x 앞, +y 위, +z 파도 아래쪽(카메라 쪽) */
   update(dt){this.t+=dt;const P=this.pose,t=this.t,K=this.rig;const c=P.c+.03*Math.sin(t*6),ln=P.lean,q=K.rx;
@@ -135,7 +147,9 @@ export class Rider{
     let al=K.arm;if(this.isF&&!P.wipe){al=.62;sh[1].set(-.66,1.32,.48);hf.set(.42+.12*P.tuck,1.50+.10*w+ln*.10+.22*P.air,.34-ln*.16)}                 // 1인칭: 팔이 화면 아래에서 뻗어 나오게
     [hb,hf].forEach((h,i)=>{const e=this.ik(sh[i],h,al,al,V(i?.2:-.2,-1,-.25));this.lim(this.arms[i].up,sh[i],e);this.lim(this.arms[i].fo,e,h);const H=this.arms[i].h;H.position.copy(h);H.quaternion.setFromUnitVectors(V(0,1,0),h.clone().sub(e).normalize())});
     this.head.position.copy(chest).add(V(.02,K.hy,.03));this.head.rotation.set(.10*c-ln*.12,.12+P.look,ln*.10-.04);this.head.scale.setScalar(K.hs);
+    if(this.stub)this.stub.rotation.y=Math.sin(t*(this.ch.id==='rex'?4:16))*(this.ch.id==='rex'?.30:.55);if(this.ten)for(const [g,i,dn] of this.ten){g.rotation.z=dn?Math.sin(t*2+i)*.03:Math.sin(t*3.1+i*1.7)*.22+.10+P.air*.25;g.rotation.y=-(i/8*6.283+.39)+(dn?0:Math.sin(t*2.3+i*2.1)*.20)}
+    if(this.lite)return;
     if(this.ch.id==='me'){this.snack.rotation.z=t*1.2;this.snack.position.z=.415+Math.max(0,Math.sin(t*9))*.012}
     if(this.ch.id==='sora')this.wind(t,P.air);       // 바람에 날리는 머리
-    if(this.ch.id==='corgi'){this.wag.forEach(([e,s])=>{e.rotation.z=s*(-.27-.10*P.air-.05*Math.sin(t*7+s))});this.tongue.rotation.set(Math.sin(t*9)*.16-.05,0,-.22+Math.sin(t*6)*.18);this.stub.rotation.y=Math.sin(t*16)*.55}}
+    if(this.ch.id==='corgi'){this.wag.forEach(([e,s])=>{e.rotation.z=s*(-.27-.10*P.air-.05*Math.sin(t*7+s))});this.tongue.rotation.set(Math.sin(t*9)*.16-.05,0,-.22+Math.sin(t*6)*.18)}}
 }
