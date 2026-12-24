@@ -1,7 +1,8 @@
-// 맵 6개: 하늘색·물색·파도 크기·배경 지형
+// 바다 12곳: 하늘색·물색·파도 크기·배경 지형
 import * as THREE from './three.module.min.js';
 import {U,terrainMat,SKYFN} from './engine.js';
-const rnd=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+import {BUILD} from './maps2.js';
+export const rnd=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
 export const MAPS=[
  {id:'hawaii',name:'하와이 노스쇼어',line:['초록 절벽 아래','집채만 한 아침 파도'],diff:1,need:0,price:0,A:7.6,V:11.2,C:7.5,rough:1,haze:1500,
   sun:[.80,.30,-.62],zen:[.075,.23,.60],hor:[.40,.57,.76],sunC:[3.1,2.45,1.7],glowS:[1.35,.88,.45],cloudB:[1.5,1.35,1.18],cloudS:[.42,.50,.64],cov:.50,seed:3,
@@ -9,42 +10,60 @@ export const MAPS=[
  {id:'jeju',name:'제주 노을 바다',line:['해 지는 성벽 바위','주황빛 튜브 속으로'],diff:2,need:1,price:300,A:7.2,V:11.8,C:7.5,rough:.9,haze:1500,
   sun:[.55,.115,-.83],zen:[.16,.17,.42],hor:[1.05,.50,.28],sunC:[3.6,1.55,.62],glowS:[2.2,.85,.28],cloudB:[1.75,.78,.42],cloudS:[.34,.22,.36],cov:.46,seed:11,
   amb:[.62,.46,.52],deep:[.010,.028,.055],mid:[.030,.110,.150],glo:[.06,.34,.40],exp:1.02,obst:'buoy',root:-2},
+ {id:'hangang',name:'한강 벚꽃',line:['꽃잎이 흩날리는','한강에 큰 파도가 떴다'],diff:2,need:2,price:400,A:6.8,V:11.6,C:7.2,rough:.85,haze:1700,
+  sun:[.62,.55,-.56],zen:[.07,.27,.74],hor:[.58,.72,.90],sunC:[2.9,2.6,2.25],glowS:[.85,.62,.52],cloudB:[1.6,1.5,1.48],cloudS:[.74,.74,.86],cov:.36,seed:88,cirrus:.35,
+  amb:[.78,.84,.94],deep:[.008,.070,.085],mid:[.030,.215,.215],glo:[.12,.50,.36],exp:1.0,obst:'duck',root:2,fall:'petal',bpm:98,lead:'triangle'},
  {id:'bali',name:'발리 산호초',line:['속이 다 비치는','에메랄드 스피드 존'],diff:3,need:3,price:600,A:6.2,V:13.2,C:7,rough:.85,haze:1700,
   sun:[.42,.80,-.42],zen:[.06,.25,.70],hor:[.52,.76,.94],sunC:[2.7,2.55,2.3],glowS:[.5,.45,.35],cloudB:[1.35,1.35,1.35],cloudS:[.55,.64,.76],cov:.42,seed:23,
   amb:[.74,.92,1.02],deep:[.004,.115,.150],mid:[.030,.350,.370],glo:[.10,.62,.50],exp:.98,obst:'log',root:3},
+ {id:'candy',name:'솜사탕 나라',line:['딸기우유 파도 위로','도넛이 둥둥 떠다녀요'],diff:3,need:4,price:800,A:7,V:12.4,C:7.4,rough:.75,haze:1700,
+  sun:[.55,.50,-.66],zen:[.36,.46,.98],hor:[1.15,.72,.90],sunC:[2.9,2.45,2.35],glowS:[.9,.55,.65],cloudB:[1.75,1.22,1.50],cloudS:[.86,.58,.86],cov:.50,seed:33,
+  amb:[.98,.80,.94],deep:[.36,.070,.190],mid:[.72,.240,.400],glo:[.85,.42,.52],exp:.98,obst:'pop',root:5,fall:'sugar',bpm:116,lead:'square'},
  {id:'nazare',name:'나자레 폭풍',line:['20미터 괴물 파도','등대가 지켜보는 폭풍'],diff:5,need:6,price:1200,A:15,V:14.6,C:10,rough:1.55,haze:620,
   sun:[.62,.42,-.62],zen:[.13,.155,.185],hor:[.34,.38,.40],sunC:[.85,.86,.86],glowS:[.30,.30,.28],cloudB:[.52,.54,.57],cloudS:[.17,.19,.22],cov:.86,seed:41,disc:0,cirrus:1,
   amb:[.42,.48,.52],deep:[.012,.036,.040],mid:[.036,.105,.105],glo:[.10,.26,.22],exp:1.12,obst:'buoy',rain:1,root:-5},
+ {id:'dino',name:'공룡 섬',line:['목 긴 공룡이 내려다보는','안개 낀 정글 바다'],diff:3,need:7,price:1000,A:8,V:12.8,C:7.6,rough:1,haze:1100,
+  sun:[.66,.30,-.68],zen:[.12,.36,.46],hor:[.86,.76,.40],sunC:[2.7,2.25,1.45],glowS:[1.05,.80,.42],cloudB:[1.45,1.25,.80],cloudS:[.52,.56,.44],cov:.42,seed:19,
+  amb:[.66,.80,.70],deep:[.008,.060,.045],mid:[.035,.190,.130],glo:[.16,.50,.22],exp:1.0,obst:'egg',root:-4,fall:'leaf',bpm:102,lead:'sawtooth'},
  {id:'arctic',name:'북극 오로라',line:['빙산 사이를 가르는','오로라 나이트 서핑'],diff:4,need:9,price:1800,A:8.2,V:13,C:7.5,rough:.9,haze:1500,
   sun:[.60,.34,-.70],zen:[.010,.020,.060],hor:[.045,.115,.170],sunC:[.62,.78,1.05],glowS:[.06,.09,.14],cloudB:[.14,.20,.28],cloudS:[.02,.035,.06],cov:.30,seed:57,disc:14,star:2.2,aur:.85,cirrus:.1,
   amb:[.20,.40,.44],deep:[.004,.030,.050],mid:[.012,.120,.150],glo:[.10,.62,.52],exp:1.25,obst:'ice',root:-3},
+ {id:'desert',name:'사막 신기루',line:['피라미드 사이로 솟은','황금빛 신기루 파도'],diff:4,need:10,price:1900,A:8.6,V:13.4,C:7.8,rough:.9,haze:1300,
+  sun:[.60,.24,-.76],zen:[.10,.30,.66],hor:[1.02,.60,.26],sunC:[3.5,2.2,1.15],glowS:[1.75,1.0,.42],cloudB:[1.6,1.15,.75],cloudS:[.62,.46,.42],cov:.24,seed:64,cirrus:.28,
+  amb:[.82,.70,.58],deep:[.006,.085,.095],mid:[.030,.290,.270],glo:[.24,.60,.36],exp:1.0,obst:'pillar',root:1,fall:'sand',bpm:106,lead:'sawtooth',scale:1},
  {id:'neon',name:'네온 시티 나이트',line:['도시 불빛이 쏟아지는','형광 파도 아케이드'],diff:5,need:12,price:2500,A:7.8,V:14,C:8,rough:.8,haze:1500,
   sun:[.50,.40,-.76],zen:[.018,.014,.062],hor:[.115,.045,.165],sunC:[.80,.72,1.05],glowS:[.12,.07,.18],cloudB:[.32,.15,.42],cloudS:[.05,.03,.11],cov:.38,seed:71,disc:20,star:.7,cirrus:.3,
   amb:[.24,.22,.46],deep:[.006,.014,.050],mid:[.020,.070,.170],glo:[.08,.62,.95],neon:[.015,.42,.62],exp:1.25,obst:'neon',root:0},
+ {id:'volcano',name:'불의 섬',line:['용암이 끓어오르는','검붉은 불꽃 파도'],diff:5,need:14,price:2700,A:10.5,V:14.2,C:8.6,rough:1.15,haze:1250,
+  sun:[.62,.17,-.76],zen:[.060,.030,.050],hor:[.52,.150,.060],sunC:[2.6,.92,.36],glowS:[1.5,.42,.12],cloudB:[.80,.24,.12],cloudS:[.10,.050,.060],cov:.62,seed:47,disc:18,cirrus:.4,
+  amb:[.46,.27,.24],deep:[.028,.012,.018],mid:[.130,.042,.036],glo:[1.05,.26,.06],neon:[.16,.030,.004],exp:1.12,obst:'lava',root:-3,fall:'ember',nobird:1,bpm:118,lead:'sawtooth',scale:1},
+ {id:'space',name:'달빛 은하',line:['고리 행성 앞에서','중력을 잊고 날아올라'],diff:5,need:18,price:3200,A:8.8,V:14.2,C:8.2,rough:.8,haze:2300,grav:7.4,
+  sun:[-.52,.46,.40],zen:[.010,.006,.036],hor:[.085,.040,.150],sunC:[1.35,1.15,1.45],glowS:[.05,.03,.09],cloudB:[.40,.14,.52],cloudS:[.040,.016,.075],cov:.36,seed:93,disc:0,star:3.4,cirrus:.25,
+  amb:[.40,.34,.62],deep:[.012,.008,.060],mid:[.070,.050,.260],glo:[.42,.30,1.10],neon:[.10,.16,.42],exp:1.2,obst:'meteor',root:-5,fall:'dust',nobird:1,bpm:92,lead:'sine'},
 ];
 /* 산: 물가 쪽으로 세로 골이 팬 능선 */
 function hash(x,y,s){const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n)}
 function vn(x,y,s){const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const a=hash(i,j,s),b=hash(i+1,j,s),c=hash(i,j+1,s),d=hash(i+1,j+1,s);return a+(b-a)*f+(c-a)*g+(a-b-c+d)*f*g}
-const fbm=(x,y,s,o=5)=>{let v=0,a=.5;for(let i=0;i<o;i++){v+=a*vn(x,y,s+i);x*=2.03;y*=2.03;a*=.5}return v};
-const ridge=(x,y,s,o=4)=>{let v=0,a=.55;for(let i=0;i<o;i++){v+=a*(1-Math.abs(vn(x,y,s+i)*2-1));x*=2.1;y*=2.1;a*=.48}return v};
-function gridGeo(nx,ny,fn){const p=new Float32Array((nx+1)*(ny+1)*3);let k=0;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const v=fn(i/nx,j/ny);p[k++]=v[0];p[k++]=v[1];p[k++]=v[2]}
+export const fbm=(x,y,s,o=5)=>{let v=0,a=.5;for(let i=0;i<o;i++){v+=a*vn(x,y,s+i);x*=2.03;y*=2.03;a*=.5}return v};
+export const ridge=(x,y,s,o=4)=>{let v=0,a=.55;for(let i=0;i<o;i++){v+=a*(1-Math.abs(vn(x,y,s+i)*2-1));x*=2.1;y*=2.1;a*=.48}return v};
+export function gridGeo(nx,ny,fn){const p=new Float32Array((nx+1)*(ny+1)*3);let k=0;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const v=fn(i/nx,j/ny);p[k++]=v[0];p[k++]=v[1];p[k++]=v[2]}
   const ix=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i;ix.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g}
 /* az: 방위각(라디안, 0=+x, -π/2=바다쪽 정면) */
-function range(o){const{a0,a1,r0,depth,H,seed,flute=9,env}=o;
+export function range(o){const{a0,a1,r0,depth,H,seed,flute=9,env}=o;
   return gridGeo(o.nx||260,o.ny||54,(u,v)=>{const az=a0+(a1-a0)*u;const shore=r0*(1+.16*(fbm(u*7,3,seed)-.5)+.05*(fbm(u*40,8,seed)-.5));const r=shore+depth*v;
     const e=env?env(u):Math.pow(Math.sin(Math.PI*u),.6);const s=u*(a1-a0)*r0/300;const pk=.55+.75*fbm(s*.9,1.5,seed+9);
     const rise=1-Math.exp(-v*4.6);const fl=ridge(s*flute*.28+fbm(s*2,v*3,seed)*.5,v*1.1,seed+3);
     const y=H*e*pk*rise*(.42+.78*fl*(1-.35*v))*(1-Math.pow(v,3)*.5)-4;return[Math.cos(az)*r,y,Math.sin(az)*r]})}
-function cone(o){const{R,H,seed,rim=0,pow=1.3,n=.35,sx=1}=o;return gridGeo(96,40,(u,v)=>{const a=u*Math.PI*2,q=v;const rr=R*q*(1+.22*(fbm(Math.cos(a)*2+5,Math.sin(a)*2+5,seed)-.5));
+export function cone(o){const{R,H,seed,rim=0,pow=1.3,n=.35,sx=1}=o;return gridGeo(96,40,(u,v)=>{const a=u*Math.PI*2,q=v;const rr=R*q*(1+.22*(fbm(Math.cos(a)*2+5,Math.sin(a)*2+5,seed)-.5));
     let h=Math.pow(1-q,pow);if(rim){const b=.42;h=q<b?1-.55*(1-Math.pow(q/b,3)):Math.pow(1-(q-b)/(1-b),.62);h*=1+.22*(ridge(a*3.2,q,seed)-.5)*(q>.2?1:0)}
     const f=ridge(Math.cos(a)*3+9,Math.sin(a)*3+q*2+9,seed+2);const y=H*h*(1-n+2*n*f*.8);return[Math.cos(a)*rr*sx,q>.985?-6:y-2,Math.sin(a)*rr]})}
-function place(g,mat,az,r,y=0,rot=0,s=1){const m=new THREE.Mesh(g,mat);m.position.set(Math.cos(az)*r,y,Math.sin(az)*r);m.rotation.y=rot;m.scale.setScalar(s);m.frustumCulled=false;return m}
-function lit(col,em=0){return new THREE.MeshStandardMaterial({color:col,roughness:.8,emissive:em,fog:false})}
+export function place(g,mat,az,r,y=0,rot=0,s=1){const m=new THREE.Mesh(g,mat);m.position.set(Math.cos(az)*r,y,Math.sin(az)*r);m.rotation.y=rot;m.scale.setScalar(s);m.frustumCulled=false;return m}
+export function lit(col,em=0){return new THREE.MeshStandardMaterial({color:col,roughness:.8,emissive:em,fog:false})}
 function lighthouse(h=24){const g=new THREE.Group();const w=lit(0xf2efe6),r=lit(0xc0392b);const cyl=(a,b,hh,y,m)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(a,b,hh,16),m);o.position.y=y;g.add(o)};
   cyl(h*.10,h*.14,h*.36,h*.18,w);cyl(h*.088,h*.10,h*.14,h*.43,r);cyl(h*.075,h*.088,h*.24,h*.62,w);cyl(h*.11,h*.11,h*.03,h*.755,r);cyl(h*.06,h*.06,h*.11,h*.82,new THREE.MeshBasicMaterial({color:new THREE.Color(5,3.6,1.6)}));
   const top=new THREE.Mesh(new THREE.ConeGeometry(h*.085,h*.10,16),r);top.position.y=h*.925;g.add(top);const hs=new THREE.Mesh(new THREE.BoxGeometry(h*.6,h*.2,h*.35),w);hs.position.set(h*.4,h*.1,0);g.add(hs);const rf=new THREE.Mesh(new THREE.ConeGeometry(h*.42,h*.14,4),r);rf.rotation.y=Math.PI/4;rf.scale.z=.7;rf.position.set(h*.4,h*.27,0);g.add(rf);return g}
-function palms(n,R,y,seed){const g=new THREE.Group(),r=rnd(seed);const tm=lit(0x6b4a2f),lm=new THREE.MeshStandardMaterial({color:0x2f7d32,side:THREE.DoubleSide,roughness:.8});
+export function palms(n,R,y,seed){const g=new THREE.Group(),r=rnd(seed);const tm=lit(0x6b4a2f),lm=new THREE.MeshStandardMaterial({color:0x2f7d32,side:THREE.DoubleSide,roughness:.8});
   const leaf=new THREE.BufferGeometry();{const p=[],ix=[];for(let i=0;i<=5;i++){const t=i/5,w=.62*Math.sin(Math.PI*(t*.86+.1));const yy=1.1*t-2.6*t*t,xx=4.6*t;p.push(xx,yy,-w,xx,yy+.12,0,xx,yy,w)}for(let i=0;i<5;i++){const a=i*3;ix.push(a,a+3,a+1,a+1,a+3,a+4,a+1,a+4,a+2,a+2,a+4,a+5)}leaf.setAttribute('position',new THREE.Float32BufferAttribute(p,3));leaf.setIndex(ix);leaf.computeVertexNormals()}
   const L=new THREE.InstancedMesh(leaf,lm,n*9),T=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.28,1,6),tm,n);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
   for(let i=0;i<n;i++){const a=r()*6.28,d=Math.sqrt(r())*R,h=8+r()*7,s=1.1+r()*.6,x=Math.cos(a)*d,z=Math.sin(a)*d;const tl=(r()-.5)*.3;q.setFromEuler(e.set(tl,0,-tl));m.compose(new THREE.Vector3(x,y+h/2-1,z),q,new THREE.Vector3(1,h+1,1));T.setMatrixAt(i,m);
@@ -85,7 +104,7 @@ export function buildScenery(m){
   if(m.id==='arctic'){const mt=terrainMat({rock:[.26,.46,.62],veg:[.66,.80,.90],slope:.45,haze:3600,ds:60});const r=rnd(91);
     for(let i=0;i<15;i++){const az=-2.85+i*.2+r()*.1,rad=380+r()*1200;g.add(place(cone({R:50+r()*80,H:45+r()*120,seed:40+i,pow:.55+r()*.7,n:.42}),mt,az,rad,0,r()*6,.6+r()*.8))}
     g.add(new THREE.Mesh(range({a0:-3,a1:-.2,r0:2300,depth:800,H:520,seed:12,flute:4}),mt))}
-  if(m.id==='neon')g.add(city(33));
+  if(m.id==='neon')g.add(city(33));if(BUILD[m.id])g.userData.anim=BUILD[m.id](g);
   g.traverse(o=>{o.frustumCulled=false});return g}
 /* 갈매기 */
 export function birds(n){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.16,0,0,-.16,.9,.0,-.05,0,0,.16,-.9,0,-.05,0,0,-.16],3));g.setAttribute('w',new THREE.Float32BufferAttribute([0,0,1,0,1,0],1));

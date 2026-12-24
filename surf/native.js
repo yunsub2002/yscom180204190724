@@ -11,3 +11,8 @@ export async function share(canvas,text){
   const b=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.92));const f=new File([b],'bigwave.jpg',{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text});return 'ok'}catch(e){if(e.name==='AbortError')return 'ok'}}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='빅웨이브_점수.jpg';a.click();return 'saved'}
+
+export async function shareText(text,url){
+  if(inApp){send({t:'share',text:text+' '+url});return 'ok'}
+  if(navigator.share){try{await navigator.share({text,url});return 'ok'}catch(e){if(e.name==='AbortError')return 'ok'}}
+  try{await navigator.clipboard.writeText(text+' '+url);return 'copied'}catch(e){const t=document.createElement('textarea');t.value=text+' '+url;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok?'copied':'no'}}

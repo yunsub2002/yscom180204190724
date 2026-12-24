@@ -138,10 +138,14 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     // MARK: - 점수 카드 공유
 
     private func shareCard(_ dataURL: String, text: String) {
-        guard let comma = dataURL.firstIndex(of: ","),
-              let data = Data(base64Encoded: String(dataURL[dataURL.index(after: comma)...])),
-              let image = UIImage(data: data) else { return }
-        let sheet = UIActivityViewController(activityItems: [image, text], applicationActivities: nil)
+        // 점수 카드는 그림과 글, 도전장은 글과 주소만 보낸다
+        var items: [Any] = []
+        if let comma = dataURL.firstIndex(of: ","),
+           let data = Data(base64Encoded: String(dataURL[dataURL.index(after: comma)...])),
+           let image = UIImage(data: data) { items.append(image) }
+        if !text.isEmpty { items.append(text) }
+        guard !items.isEmpty else { return }
+        let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = view
         sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
         present(sheet, animated: true)

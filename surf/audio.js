@@ -1,6 +1,6 @@
 // 소리도 전부 계산으로: 파도, 물 가르는 소리, 효과음, 배경음악
 let C=null,master,mus,sfx,roar,roarF,carve,carveF,wind,noiseB;
-export const A={on:true,music:true,root:0,int:0};
+export const A={on:true,music:true,root:0,int:0,bpm:104,lead:'square',scale:0};
 export function unlock(){if(C){if(C.state==='suspended')C.resume();return}
   try{C=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   master=C.createGain();master.gain.value=A.on?.9:0;const cp=C.createDynamicsCompressor();master.connect(cp).connect(C.destination);mus=C.createGain();mus.gain.value=A.music?.30:0;mus.connect(master);sfx=C.createGain();sfx.gain.value=.8;sfx.connect(master);
@@ -29,10 +29,10 @@ export function fx(n){if(!C)return;const t=C.currentTime;
   if(n==='tick')tone(1200,t,.04,.07,'square');if(n==='buy'){[0,4,7,12].forEach((k,i)=>tone(784*Math.pow(2,k/12),t+i*.07,.22,.12,'square'))}
   if(n==='star'){[0,7,12,16].forEach((k,i)=>tone(698*Math.pow(2,k/12),t+i*.09,.4,.13,'triangle'))}
   if(n==='no'){tone(180,t,.18,.16,'square',120)}if(n==='thunder'){noise(t,2.6,1.6,170,'lowpass')}}
-let next=0,st=0;const CH=[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]];
+let next=0,st=0;const CHS=[[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],[[0,3,7,10],[1,5,8,12],[0,3,7,12],[10,13,17,20]]];
 function seq(){if(!C||C.state!=='running'||!A.music||!A.on){if(C)next=C.currentTime+.1;return}
-  const bpm=104+A.int*22,s=60/bpm/4;while(next<C.currentTime+.2){const b=st%64,bar=b>>4,q=b%16,ch=CH[bar],base=196*Math.pow(2,A.root/12),t=next+(q%2?s*.16:0);
+  const CH=CHS[A.scale]||CHS[0],bpm=A.bpm+A.int*22,s=60/bpm/4;while(next<C.currentTime+.2){const b=st%64,bar=b>>4,q=b%16,ch=CH[bar],base=196*Math.pow(2,A.root/12),t=next+(q%2?s*.16:0);
     if(q%4===0){tone(120,t,.16,.55,'sine',45,mus)}if(q===4||q===12)noise(t,.14,.55,1900,'bandpass',mus);if(q%2===0||A.int>.5)noise(t,.03,.16,8500,'highpass',mus);
     if([0,3,6,10,14].includes(q))tone(base/2*Math.pow(2,(ch[0]%12)/12),t,.22,.42,'triangle',null,mus);
-    if([0,2,5,8,11,13].includes(q)){const k=ch[(q*3+bar)%4];tone(base*2*Math.pow(2,k/12),t,.20,.13,'square',null,mus)}
+    if([0,2,5,8,11,13].includes(q)){const k=ch[(q*3+bar)%4];tone(base*2*Math.pow(2,k/12),t,.20,A.lead==='sine'?.24:A.lead==='triangle'?.20:A.lead==='sawtooth'?.10:.13,A.lead,null,mus)}
     if(q===0)ch.forEach(k=>tone(base*Math.pow(2,k/12),t,s*15,.055,'sawtooth',null,mus));next+=s;st++}}

@@ -76,7 +76,7 @@ function bakeStrip(R,rt,m){
 /* 화면 전체가 같이 쓰는 값 */
 export const U={uSky:{value:null},uDet:{value:null},uT1:{value:null},uT2:{value:null},uA:{value:8},uPeelR:{value:0},uGX:{value:0},uTime:{value:0},uF:{value:new THREE.Vector4()},
   uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Vector3(1,1,1)},uAmb:{value:new THREE.Vector3(1,1,1)},uDeep:{value:new THREE.Vector3()},uMid:{value:new THREE.Vector3()},uGlo:{value:new THREE.Vector3()},
-  uNeon:{value:new THREE.Vector3()},uHaze:{value:1400},uRough:{value:1},uSurf:{value:new THREE.Vector4(0,-99,0,1)},uFlash:{value:0},uOx:{value:0}};
+  uNeon:{value:new THREE.Vector3()},uHaze:{value:1400},uRough:{value:1},uSurf:{value:new THREE.Vector4(0,-99,0,1)},uFlash:{value:0},uOx:{value:0},uPx:{value:400}};
 export function initTables(){W.build();const mk=a=>{const t=new THREE.DataTexture(a,W.ND,W.NQ,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;return t};U.uT1.value=mk(W.T1);U.uT2.value=mk(W.T2)}
 export const ampVar=x=>1+.055*Math.sin(x*Math.PI/64+1.1)+.035*Math.sin(x*Math.PI/32*1.0+4.)-.02;
 

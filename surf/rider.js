@@ -40,7 +40,7 @@ export class Rider{
     this.hip=new THREE.Group();const hp=new THREE.Mesh(new THREE.SphereGeometry(dog?.285:girl?.182:.262,22,16),dog?M.skin:M.short);hp.scale.set(1,dog?.86:.72,.90);this.hip.add(hp);body.add(this.hip);
     const H=this.head=new THREE.Group();body.add(H);const adder=G=>(geo,m,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,ry,rz);G.add(o);return o};
     this.snack=null;const add=adder(H);if(dog)this.corgi(add,adder,M);else if(girl)this.sora(add,adder,M);else this.boss(add,M);
-    this.setOutfit(this.out||OUTFITS[0])}
+    this.setOutfit(this.out||OUTFITS[0]);if(this.crownOn)this.setCrown(true)}
   /* 링사장: 뿔테 안경, 짧은 머리, 입에 링 과자 */
   boss(add,M){
     const S=new THREE.SphereGeometry(1,28,22);
@@ -98,6 +98,10 @@ export class Rider{
     if(hand){add(w,0,.045,0,.092,.092,.070);for(let i=-1;i<2;i++)add(w,i*.052,.118-Math.abs(i)*.018,.004,.034,.038,.036);add(q,0,.045,.058,.040,.034,.018);for(let i=-1;i<2;i++)add(q,i*.046,.108-Math.abs(i)*.016,.030,.016,.018,.014)}
     else{add(w,0,.045,.045,.092,.060,.125);for(let i=-1;i<2;i++)add(w,i*.052,.040,.150-Math.abs(i)*.018,.036,.040,.040)}p.add(h);return h}
   fpv(on){if(this.isF===on)return;this.isF=on;this.head.visible=this.torso.visible=this.hip.visible=!on;const a=this.arms[0];for(const o of[a.up.o,a.up.a,a.up.b,a.fo.o,a.fo.a,a.fo.b,a.h])o.visible=!on;const f=this.arms[1],[u,w]=this.armM,T=this.M.top;for(const o of[f.up.o,f.up.a,f.up.b])o.material=on?T:u;for(const o of[f.fo.o,f.fo.a,f.fo.b])o.material=on&&this.ch.id!=='corgi'?T:w}
+  setCrown(on){this.crownOn=on;if(this.crown){this.head.remove(this.crown);this.crown=null}if(!on)return;const c=this.crown=new THREE.Group(),g=std('#ffc93a',.22,{metalness:.65,emissive:'#6a3d00'}),y={me:.80,sora:.83,corgi:.68}[this.ch.id];
+    const add=(geo,m,x,yy,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,yy,z);c.add(o)};add(new THREE.CylinderGeometry(.215,.195,.11,28,1,true),Object.assign(g,{side:2}),0,.05,0);add(new THREE.TorusGeometry(.198,.018,8,30),g,0,0,0);c.children[1].rotation.x=Math.PI/2;
+    for(let i=0;i<7;i++){const a=i/7*6.2832;add(new THREE.ConeGeometry(.055,.13,4),g,Math.sin(a)*.208,.155,Math.cos(a)*.208);add(new THREE.SphereGeometry(.026,10,8),std(['#ff3b57','#35c7ff','#7dff8a'][i%3],.2),Math.sin(a)*.212,.05,Math.cos(a)*.212);add(new THREE.SphereGeometry(.024,8,6),g,Math.sin(a)*.21,.225,Math.cos(a)*.21)}
+    c.position.set(0,y,-.02);c.rotation.x=-.10;this.head.add(c)}
   makeBoard(){const L=2.05,W=.52,n=26,m=8,p=[],uv=[],ix=[];const half=t=>W/2*Math.pow(Math.max(0,1-Math.pow(Math.abs(t*2-1-.04),2.5+(t<.5?1.2:0))),.62);
     for(const side of[1,-1]){const b=p.length/3;for(let i=0;i<=n;i++){const t=i/n,x=(t-.5)*L,w=half(t),rk=.20*Math.pow(Math.max(0,t-.45)/.55,2.6)+.05*Math.pow(Math.max(0,.3-t)/.3,2);for(let j=0;j<=m;j++){const s=j/m*2-1,e=Math.sqrt(Math.max(0,1-s*s));p.push(x,rk+(side>0?.028+.030*e:.028-.026*e),s*w);uv.push(t,s*.5+.5)}}
       for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=b+i*(m+1)+j;side>0?ix.push(a,a+1,a+m+1,a+1,a+m+2,a+m+1):ix.push(a,a+m+1,a+1,a+1,a+m+1,a+m+2)}}
@@ -105,6 +109,8 @@ export class Rider{
     const fin=new THREE.Shape();fin.moveTo(0,0);fin.lineTo(.16,0);fin.quadraticCurveTo(.05,-.08,.0,-.17);fin.quadraticCurveTo(-.03,-.06,0,0);for(const z of[-.13,0,.13]){const f=new THREE.Mesh(new THREE.ShapeGeometry(fin),new THREE.MeshStandardMaterial({color:'#222',side:2}));f.position.set(-.86,.02,z);o.add(f)}return o}
   setBoard(b){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');const[a,d,e]=b.c;x.fillStyle=a;x.fillRect(0,0,256,64);
     if(b.id==='b4'){x.fillStyle=d;for(let i=0;i<11;i++){x.beginPath();x.moveTo(i*24,0);x.lineTo(i*24+13,0);x.lineTo(i*24+2,30);x.fill();x.beginPath();x.moveTo(i*24+12,64);x.lineTo(i*24+25,64);x.lineTo(i*24+13,36);x.fill()}}
+    else if(b.id==='gold'){const g=x.createLinearGradient(0,0,256,64);[[0,e],[.25,a],[.5,d],[.75,a],[1,e]].forEach(k=>g.addColorStop(...k));x.fillStyle=g;x.fillRect(0,0,256,64);x.strokeStyle=e;x.lineWidth=3;x.strokeRect(8,8,240,48)}
+    else if(b.id.startsWith('q_')){for(let i=0;i<22;i++){x.fillStyle=i%2?d:a;x.beginPath();x.moveTo(150,32);x.arc(150,32,200,i*.2856,(i+1)*.2856);x.fill()}x.fillStyle=e;x.beginPath();x.arc(150,32,19,0,7);x.fill();x.fillStyle=a;x.beginPath();x.moveTo(139,40);x.lineTo(139,26);x.lineTo(145,33);x.lineTo(150,22);x.lineTo(155,33);x.lineTo(161,26);x.lineTo(161,40);x.fill();x.fillStyle=e;x.fillRect(0,0,14,64);x.fillRect(236,0,8,64)}
     else if(b.id==='b2'){x.fillStyle=d;x.beginPath();x.moveTo(40,20);x.lineTo(150,8);x.lineTo(135,30);x.lineTo(235,24);x.lineTo(110,56);x.lineTo(126,36);x.fill();x.fillStyle=e;x.fillRect(0,0,24,64)}
     else if(b.id==='b5'){const g=x.createLinearGradient(0,0,256,64);g.addColorStop(0,e);g.addColorStop(.5,a);g.addColorStop(1,d);x.fillStyle=g;x.fillRect(0,0,256,64);x.fillStyle=d;for(let i=0;i<256;i+=3)x.fillRect(i,32+Math.sin(i*.06)*13,3,3)}
     else{x.fillStyle=d;x.fillRect(178,0,24,64);x.fillStyle=e;x.fillRect(206,0,10,64);x.fillStyle=e;x.fillRect(0,29,256,5);x.fillStyle=d;x.beginPath();x.arc(92,32,15,0,7);x.fill()}
