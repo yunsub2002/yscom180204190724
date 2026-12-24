@@ -3,7 +3,7 @@ const W=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandl
 export const inApp=!!W, BOOT=window.__BW||{};
 export const send=o=>{try{W&&W.postMessage(o)}catch(e){}};
 export const H={on:true};
-const KIND={ring:'light',tick:'select',pump:'soft',air:'medium',land:'rigid',trick:'medium',tube:'soft',fever:'success',power:'success',buy:'success',star:'success',no:'warning',wipe:'heavy'};
+const KIND={ring:'light',tick:'select',pump:'soft',air:'medium',land:'rigid',trick:'medium',tube:'soft',fever:'success',power:'success',buy:'success',star:'success',no:'warning',wipe:'heavy',woof:'rigid'};
 let last=0;export function haptic(n){if(!H.on)return;const k=KIND[n];if(!k)return;const t=performance.now();if(k==='light'&&t-last<70)return;last=t;
   if(inApp)send({t:'haptic',k});else if(navigator.vibrate)try{navigator.vibrate(k==='heavy'?160:k==='medium'||k==='rigid'?24:k==='success'?[18,40,18]:8)}catch(e){}}
 export async function share(canvas,text){

@@ -4,11 +4,11 @@ body{margin:0;background:#fff;color:#10303b;font:17px/1.7 "Malgun Gothic","Apple
 <h2>1. 시험 빌드 (돈 안 듦)</h2><ol><li><b>서핑게임_올리기.bat</b>을 실행합니다.</li><li>10~20분 뒤 <a href="https://github.com/yunsub2002/yscom180204190724/releases/tag/surf-ios-test">시험 결과</a>에 가상 아이폰 화면 사진 두 장이 올라옵니다.</li></ol>
 <h2>2. 애플 개발자 등록 (1년 129,000원)</h2><ol><li>아이폰에서 <b>Apple Developer</b> 앱을 받아 개인으로 등록합니다. 2단계 인증이 켜진 애플 계정이 필요합니다.</li><li>스토어의 판매자 이름에 <b>본명</b>이 공개됩니다.</li></ol>
 <h2>3. 앱 자리 만들기</h2><ol><li><a href="https://developer.apple.com/account/resources/identifiers/list">Identifiers</a>에서 + → App IDs → App. Bundle ID에 <code>com.yunsub2002.bigwavesurf</code>, 기능은 Game Center를 체크합니다.</li><li><a href="https://appstoreconnect.apple.com/apps">App Store Connect</a>에서 + → 신규 앱. 이름은 빅웨이브 서핑, 언어는 한국어, 번들 ID는 방금 만든 것, SKU는 <code>bigwavesurf</code>입니다.</li></ol>
-<h2>4. GitHub에 애플 열쇠 넣기</h2><p class="w">열쇠는 비밀번호와 같습니다. 채팅에 붙여 넣거나 폴더에 저장해 올리지 말고, 아래 화면에만 직접 넣으세요.</p><ol><li>App Store Connect → 사용자 및 액세스 → 통합 → App Store Connect API → 팀 키에서 새 키를 만듭니다. 액세스는 <b>관리(Admin)</b>. <b>.p8 파일은 한 번만</b> 받을 수 있습니다.</li><li><a href="https://github.com/yunsub2002/yscom180204190724/settings/secrets/actions">GitHub Secrets</a>에서 New repository secret으로 네 개를 넣습니다.</li></ol>
+<h2>4. GitHub에 애플 열쇠 넣기</h2><p class="w">열쇠는 비밀번호와 같습니다. 채팅에 붙여 넣거나 폴더에 저장해 올리지 말고, 아래 화면에만 직접 넣으세요.</p><ol><li>App Store Connect → 사용자 및 액세스 → 통합에서 처음 한 번 <b>액세스 요청</b>을 누르고 약관에 동의합니다. 승인되면 다음으로 넘어갑니다.</li><li>같은 화면의 팀 키에서 <b>API 키 생성</b>을 누릅니다. 액세스는 <b>관리(Admin)</b>. <b>.p8 파일은 한 번만</b> 받을 수 있습니다.</li><li><a href="https://github.com/yunsub2002/yscom180204190724/settings/secrets/actions">GitHub Secrets</a>에서 New repository secret으로 네 개를 넣습니다.</li></ol>
 <table><tr><th>이름</th><th>넣을 값</th></tr><tr><td><code>APPLE_TEAM_ID</code></td><td>developer.apple.com 계정의 멤버십 세부사항에 있는 팀 ID (10자리)</td></tr><tr><td><code>ASC_KEY_ID</code></td><td>만든 키의 키 ID</td></tr><tr><td><code>ASC_ISSUER_ID</code></td><td>같은 화면 위쪽의 발급자 ID</td></tr><tr><td><code>ASC_KEY_P8</code></td><td>.p8 파일을 메모장으로 열어 전체 내용</td></tr></table>
-<h2>5. 앱 올리기</h2><ol><li><a href="https://github.com/yunsub2002/yscom180204190724/actions/workflows/surf-ios.yml">서핑 게임 아이폰 앱</a>에서 Run workflow → upload를 <b>yes</b>로 → Run.</li><li>끝나고 조금 기다리면 App Store Connect의 TestFlight에 빌드가 보입니다. 내 아이폰에 TestFlight 앱을 깔고 먼저 해 보세요.</li></ol>
+<h2>5. 앱 올리기</h2><ol><li><a href="https://github.com/yunsub2002/yscom180204190724/actions/workflows/surf-ios.yml">서핑 게임 아이폰 앱</a>에서 Run workflow → upload를 <b>yes</b>로 → Run.</li><li>끝나고 조금 기다리면 App Store Connect의 앱 → TestFlight에 빌드가 보입니다.</li><li>TestFlight 화면의 <b>내부 테스팅 옆 +</b>로 그룹을 만들고, 테스터 초대에서 나를 고릅니다.</li><li>아이폰에 TestFlight 앱을 깔고 초대를 수락한 뒤 설치합니다.</li></ol>
 <h2>6. 게임센터 순위표</h2><p>App Store Connect의 앱 → 게임센터에서 순위표 세 개를 만들고(기본, 정수, 높은 점수순), 출시할 버전에 추가합니다. 안 만들어도 게임은 됩니다.</p><table><tr><th>이름</th><th>순위표 ID</th></tr><tr><td>아케이드 최고 점수</td><td><code>bw.arcade</code></td></tr><tr><td>타임어택 최고 점수</td><td><code>bw.time</code></td></tr><tr><td>링 러시 최고 점수</td><td><code>bw.rush</code></td></tr></table>
-<h2>7. 스토어 정보 채우고 제출</h2><ul><li>스크린샷: <b>스토어자료</b> 폴더의 그림 6장 (iPhone 6.9인치, 가로)</li><li>카테고리: 게임 → 아케이드, 스포츠. 가격: 무료</li><li>연령 등급 설문: 모두 ‘없음’ 또는 ‘아니요’</li><li>앱 개인정보: ‘데이터를 수집하지 않음’</li><li>빌드를 고르고 <b>심사에 추가 → 제출</b></li></ul><p>거절되면 애플이 보낸 글을 Claude에게 보여 주세요.</p>
+<h2>7. 스토어 정보 채우고 제출</h2><ul><li>스크린샷: <b>스토어자료</b> 폴더의 그림 7장 (iPhone 6.9인치, 가로)</li><li>카테고리: 게임 → 아케이드, 스포츠. 가격: 무료</li><li>연령 등급 설문: 모두 ‘없음’ 또는 ‘아니요’</li><li>앱 개인정보: ‘데이터를 수집하지 않음’</li><li>빌드를 고르고 <b>심사에 추가 → 제출</b></li></ul><p>거절되면 애플이 보낸 글을 Claude에게 보여 주세요.</p>
 <h2>붙여 넣을 글</h2><div class="m"><h3>앱 이름</h3><pre id="m0">빅웨이브 서핑</pre><button onclick="cp(0,this)">복사</button></div><div class="m"><h3>부제 (30자 이내)</h3><pre id="m1">튜브를 뚫고 나는 3D 서핑</pre><button onclick="cp(1,this)">복사</button></div><div class="m"><h3>키워드 (100자 이내)</h3><pre id="m2">서핑,파도,바다,아케이드,레이싱,점프,보드,오프라인,캐주얼,스포츠,튜브,액션,3D</pre><button onclick="cp(2,this)">복사</button></div><div class="m"><h3>홍보 문구</h3><pre id="m3">집채만 한 파도의 튜브를 뚫고 나와 하늘로 날아오르세요. 인터넷 없이도 되는 3D 서핑 아케이드!</pre><button onclick="cp(3,this)">복사</button></div><div class="m"><h3>설명</h3><pre id="m4">집채만 한 파도가 옆으로 말리며 쫓아옵니다. 물거품에 먹히기 전에 파도 면을 타고 달리고, 튜브 속을 통과하고, 꼭대기에서 날아올라 빙글 도세요.
 
 ● 바다 여섯 곳
@@ -21,6 +21,7 @@ body{margin:0;background:#fff;color:#10303b;font:17px/1.7 "Malgun Gothic","Apple
 튜브 탈출, 360° 회전, 백플립, 그랩, 카빙 턴을 이어 콤보 x10까지. 게이지가 차면 점수 2배 ‘바삭 타임’!
 
 ● 모으는 재미
+링사장, 소라, 웰시코기 식빵이 중에 골라 타세요.
 링 과자로 보드 6개와 옷 5벌을 모으고, 업적 14개와 바다별 미션 별 18개에 도전하세요.
 
 ● 내 시점으로

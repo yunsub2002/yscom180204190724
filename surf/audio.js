@@ -24,6 +24,7 @@ export function fx(n){if(!C)return;const t=C.currentTime;
   if(n==='tube'){[0,7,12].forEach((k,i)=>tone(392*Math.pow(2,k/12),t+i*.08,.5,.12,'sine'))}
   if(n==='fever'){[0,3,7,10,12,15,19].forEach((k,i)=>tone(523*Math.pow(2,k/12),t+i*.05,.25,.11,'sawtooth'))}
   if(n==='power'){[0,5,9,12].forEach((k,i)=>tone(523*Math.pow(2,k/12),t+i*.06,.18,.12,'triangle'))}
+  if(n==='woof'){for(const o of[0,.17]){tone(520,t+o,.13,.20,'sawtooth',210);noise(t+o,.09,.35,1100)}}
   if(n==='wipe'){noise(t,1.8,1.6,420,'lowpass');noise(t,.7,.8,1700);tone(300,t,.8,.2,'sawtooth',60)}
   if(n==='tick')tone(1200,t,.04,.07,'square');if(n==='buy'){[0,4,7,12].forEach((k,i)=>tone(784*Math.pow(2,k/12),t+i*.07,.22,.12,'square'))}
   if(n==='star'){[0,7,12,16].forEach((k,i)=>tone(698*Math.pow(2,k/12),t+i*.09,.4,.13,'triangle'))}
