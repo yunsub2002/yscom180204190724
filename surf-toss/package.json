@@ -1,0 +1,14 @@
+{
+  "name": "bigwave-surf",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "prepare-game": "node prepare.mjs",
+    "dev": "node prepare.mjs && vite --port 3000",
+    "build": "node prepare.mjs && vite build && ait build",
+    "deploy": "ait deploy"
+  },
+  "dependencies": { "@apps-in-toss/web-framework": "3.13.0" },
+  "devDependencies": { "vite": "^7.0.0" }
+}

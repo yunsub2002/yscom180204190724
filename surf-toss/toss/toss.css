@@ -1,0 +1,9 @@
+/* 앱인토스 전용 배치: 오른쪽 위에는 토스의 더보기·닫기 버튼이 있어서 비워 둔다 */
+html:root{--bar:46px;--l:max(16px,var(--in-left,0px));--r:max(16px,var(--in-right,0px));--t:calc(max(12px,var(--in-top,0px)) + var(--bar));--b:max(14px,var(--in-bottom,0px))}
+#exit>div{display:grid;gap:14px;justify-content:center;align-content:center;height:100%;text-align:center}#exit p{margin:0;font-size:17px}
+html #hud #goalw{top:max(0px,var(--in-top,0px))}
+@media(orientation:landscape){
+ html:root{--bar:0px}
+ html #wal{padding-right:104px;flex-wrap:nowrap;white-space:nowrap}html #wal #lv{min-width:0}html #rt{margin-top:46px}html .sheet h2{padding-right:112px}html #toast{max-width:60vw}html [data-cu="1"] #over{padding-top:44px}
+}
+@media(orientation:portrait){html #btns{top:max(6px,var(--in-top,0px));left:var(--l);transform:none}}
